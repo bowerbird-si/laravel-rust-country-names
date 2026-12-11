@@ -5,7 +5,8 @@ documentation = "https://docs.rs/laravel-rust-country-names"
 readme = "README.md"
 keywords = ["laravel", "country-names", "native-country-names", "laravel-lang"]
 categories = ["web-programming", "internationalization"]
-include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+# `build.rs` ships with the crate: it declares `cfg(user_docs)`, which `src/lib.rs` tests.
+include = ["src/**", "examples/**", "build.rs", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
