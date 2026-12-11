@@ -1,0 +1,26 @@
+[package]
+name = "laravel-rust-country-names-core"
+description = "Rust port of laravel-lang/native-country-names: the country of every Laravel-Lang locale, with its native name and its name in every other locale, without a framework. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-country-names-core"
+readme = "README.md"
+keywords = ["laravel", "country-names", "native-country-names", "laravel-lang"]
+categories = ["web-programming", "internationalization"]
+include = ["src/**", "data/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+flate2 = "1"
+serde = "1"
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true

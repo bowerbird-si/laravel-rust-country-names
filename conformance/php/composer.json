@@ -4,7 +4,8 @@
     "type": "project",
     "license": "MIT",
     "require": {
-        "php": "^8.4",
+        "php": "^8.5",
+        "laravel-lang/locale-list": "20.2.0",
         "laravel-lang/native-country-names": "1.8.0"
     },
     "config": {

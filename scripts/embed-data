@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Build the data the core crate embeds, from the pinned laravel-lang package.
+
+Two files come out of it, never edited by hand:
+
+    data/country-names.json.gz  one gzip-compressed JSON object: display locale ->
+                                [[locale, code, native, localized], ...], the 130 files of
+                                laravel-lang/native-country-names in their own order
+    data/PROVENANCE.json        where those files came from, and their hashes
+
+    scripts/embed-data [--php DIR]
+
+--php is the Composer project of the conformance oracle (`conformance/php`), whose lock file pins
+the package; `conformance/generate.sh` installs it. The crate's tests compare the result with the
+fixtures that PHP generated.
+"""
+
+import argparse
+import gzip
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CRATE = ROOT / "crates" / "laravel-rust-country-names-core"
+DATA = CRATE / "data"
+PACKAGE = "laravel-lang/native-country-names"
+DEFAULT = "_native"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def package(php: Path) -> dict:
+    """Version, commit and licence of the installed package, as Composer recorded it."""
+    installed = json.loads((php / "vendor" / "composer" / "installed.json").read_text("utf-8"))
+    packages = installed["packages"] if isinstance(installed, dict) else installed
+    for candidate in packages:
+        if candidate["name"] == PACKAGE:
+            return {
+                "package": PACKAGE,
+                "version": candidate["version"],
+                "commit": candidate["source"]["reference"],
+                "license": candidate["license"][0],
+            }
+    sys.exit(f"{PACKAGE} isn't installed in {php}; run conformance/generate.sh first")
+
+
+def read_files(directory: Path) -> dict:
+    """Every JSON file of the package's data folder, in file order: file -> [[locale, row], ...]."""
+    pairs = {path.stem: json.loads(path.read_text("utf-8"), object_pairs_hook=list)
+             for path in sorted(directory.glob("*.json"))}
+    # A row is an object, so the hook turned it into pairs as well: it goes back to a mapping.
+    return {name: [[locale, dict(row)] for locale, row in rows] for name, rows in pairs.items()}
+
+
+def check(files: dict) -> None:
+    """The data has to be what the crate assumes: one list per file, the same locales and codes."""
+    if DEFAULT not in files:
+        sys.exit(f"{DEFAULT}.json is missing")
+    locales = [locale for locale, _ in files[DEFAULT]]
+    if len(locales) != len(set(locales)):
+        sys.exit(f"{DEFAULT}.json has a locale twice")
+    codes = dict(files[DEFAULT])
+    for name, rows in files.items():
+        if [locale for locale, _ in rows] != locales:
+            sys.exit(f"{name}.json doesn't list the same locales in the same order as {DEFAULT}.json")
+        for locale, row in rows:
+            if set(row) != {"code", "native", "localized"}:
+                sys.exit(f"{name}.json has other fields than code, native and localized on {locale}")
+            if row["code"] != codes[locale]["code"]:
+                sys.exit(f"{name}.json gives {locale} another country code than {DEFAULT}.json")
+    for locale, row in files[DEFAULT]:
+        if row["native"] != row["localized"]:
+            sys.exit(f"{DEFAULT}.json doesn't name {locale} in its own language")
+
+
+def bundle_text(files: dict) -> str:
+    """The bundle: display locale -> [[locale, code, native, localized], ...]."""
+    rows = {
+        name: [[locale, row["code"], row["native"], row["localized"]] for locale, row in entries]
+        for name, entries in files.items()
+    }
+    return json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--php", type=Path, default=ROOT / "conformance" / "php")
+    args = parser.parse_args()
+
+    source = package(args.php)
+    if source["license"] != "MIT":
+        sys.exit("the package isn't MIT: see STANDARDS.md section 2 before reading its code")
+    directory = args.php / "vendor" / PACKAGE / "data"
+    files = read_files(directory)
+    check(files)
+
+    raw = bundle_text(files).encode("utf-8")
+    DATA.mkdir(parents=True, exist_ok=True)
+    bundle = DATA / "country-names.json.gz"
+    bundle.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
+    provenance = {
+        "generator": "scripts/embed-data",
+        "format": (
+            "one gzip-compressed JSON object: display locale -> [[locale, code, native, localized], ...], "
+            "the files in name order, each file in its own order"
+        ),
+        "source": {
+            **source,
+            "path": "data/*.json",
+            "files": {f"{name}.json": sha256(directory / f"{name}.json") for name in sorted(files)},
+        },
+        "bundle": {
+            "path": bundle.relative_to(CRATE).as_posix(),
+            "sha256": sha256(bundle),
+            "text_sha256": hashlib.sha256(raw).hexdigest(),
+            "bytes": len(raw),
+            "display_locales": len(files),
+            "rows": sum(len(rows) for rows in files.values()),
+        },
+        "gzip": {"level": 9, "mtime": 0},
+    }
+    (DATA / "PROVENANCE.json").write_text(json.dumps(provenance, indent=4, ensure_ascii=False) + "\n", "utf-8")
+    print(f"{bundle.relative_to(ROOT)}: {len(files)} files, {provenance['bundle']['rows']:,} rows, "
+          f"{bundle.stat().st_size:,} bytes")
+
+
+if __name__ == "__main__":
+    main()
