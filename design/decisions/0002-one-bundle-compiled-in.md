@@ -21,5 +21,7 @@ for each call of the core.
 
 ## Consequences
 
-No file is read at runtime and a list allocates nothing until it is collected. A default display
-locale that has no data can't fail: it gives an empty list, where PHP throws a `TypeError`.
+No file is read at runtime. The first call decompresses the tables, and the first sorted lookup of
+a display locale builds its order and keeps it; after that a list allocates nothing until it is
+collected. A default display locale that has no data can't fail: it gives an empty list, where PHP
+throws a `TypeError`.

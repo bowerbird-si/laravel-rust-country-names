@@ -57,6 +57,7 @@ status = "covered"
 core = true
 tests = [
     "crates/laravel-rust-country-names-core/tests/conformance.rs::lists_match_php_in_every_file_and_order",
+    "crates/laravel-rust-country-names-core/src/data.rs::key_sort_sorts_a_file_that_is_not_sorted",
     "conformance/fixtures/countries.jsonl#countries:fr:key",
     "conformance/fixtures/countries.jsonl#countries:uz_Cyrl:key",
 ]
@@ -75,12 +76,22 @@ tests = [
 
 [[ability]]
 id = "names.sort-by-enum"
-upstream = "Enums\\SortBy: None = 0, Key = 1, Value = 2"
+upstream = "Enums\\SortBy: the three cases, None, Key and Value, in that order; the default of get() is None"
 status = "covered"
 tests = [
     "crates/laravel-rust-country-names-core/tests/conformance.rs::sort_by_matches_php",
     "conformance/fixtures/countries.json#countries:sort-by-cases",
     "conformance/fixtures/countries.json#countries:sort-by-default",
+]
+
+[[ability]]
+id = "names.sort-by-enum.backing"
+upstream = "SortBy is int-backed (None = 0, Key = 1, Value = 2), with cases(), from() and tryFrom()"
+status = "diverged"
+reason = "The Rust enum has no numbers: a `SortBy` is one of its three variants, declared in PHP's order, and `SortBy::default()` is `None`. There is nothing to convert from, so there are no `cases()`, `from()` and `tryFrom()`; a match on the variant is `tryFrom()`."
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::sort_by_matches_php",
+    "conformance/fixtures/countries.json#countries:sort-by-cases",
 ]
 
 [[ability]]
@@ -138,7 +149,7 @@ tests = [
 id = "names.arr"
 upstream = "Helpers\\Arr::sortBy($array, SortBy $sortBy), Arr::sort($array), Arr::ksort($array)"
 status = "diverged"
-reason = "The helpers wrap `ksort()` and a sort by `name` for any array. Rust slices sort themselves, so the port has no wrapper; `SortBy` gives the same three orders to the countries."
+reason = "The helpers wrap `ksort()` and a sort by `name` for any array. Rust slices sort themselves, so the port has no wrapper. `SortBy` gives the orders of `Arr::ksort()` and of the file, and for `Value` the order the port's own sort gives (see `names.get.sort-value`), where PHP's helper leaves the order of the file."
 tests = [
     "crates/laravel-rust-country-names-core/tests/conformance.rs::the_helpers_differ_from_php",
     "conformance/fixtures/countries.json#countries:arr-sort",
@@ -147,12 +158,13 @@ tests = [
 
 [[ability]]
 id = "names.filesystem"
-upstream = "Services\\Filesystem::load($path), Filesystem::store($path, array $content)"
+upstream = "Services\\Filesystem::load($path), Filesystem::store($path, array $content) and its PRETTY_JSON flag"
 status = "diverged"
-reason = "They read and write the package's JSON files, which its CLDR collector produces. The port embeds the same data with `scripts/embed-data` and reads and writes no file at runtime."
+reason = "They read and write the package's JSON files, which its CLDR collector produces, compact or pretty as `PRETTY_JSON` says. The port embeds the same data with `scripts/embed-data` and reads and writes no file at runtime. With the package's own requirements, `store()` fails before it writes: `env()` needs a package the package doesn't require."
 tests = [
     "crates/laravel-rust-country-names-core/tests/conformance.rs::the_helpers_differ_from_php",
     "conformance/fixtures/countries.json#countries:filesystem-load-missing",
+    "conformance/fixtures/countries.json#countries:filesystem-store",
 ]
 
 [[ability]]
@@ -169,12 +181,22 @@ tests = [
 
 [[ability]]
 id = "names.data.row"
-upstream = "Data\\CountryData: $code, $native, $localized, __construct(), toArray()"
+upstream = "Data\\CountryData: $code, $native, $localized and the constructor"
 status = "covered"
 core = true
 tests = [
     "crates/laravel-rust-country-names-core/tests/conformance.rs::country_rows_match_php",
     "crates/laravel-rust-country-names-core/tests/conformance.rs::one_country_matches_php",
-    "conformance/fixtures/countries.json#countries:data:to-array",
+    "conformance/fixtures/countries.json#countries:data:collection",
     "conformance/fixtures/countries.json#countries:lookup:fr:none:de",
+]
+
+[[ability]]
+id = "names.data.to-array"
+upstream = "CountryData::toArray(), and the Arrayable contract it fulfils"
+status = "diverged"
+reason = "Rust has no array to turn a struct into: `Country` has public fields and no `toArray()`. PHP's array holds the same three values."
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::country_rows_match_php",
+    "conformance/fixtures/countries.json#countries:data:to-array",
 ]

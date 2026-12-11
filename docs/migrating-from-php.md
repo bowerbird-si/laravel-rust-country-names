@@ -26,19 +26,22 @@ port each `Country` carries its locale in `country.locale`.
 
 ## Differences
 
-Five abilities of the PHP package have no counterpart, or another behaviour:
+Seven abilities of the PHP package have no counterpart, or another behaviour:
 
 - **`SortBy::Value` sorts.** PHP sorts by a `name` key that the rows don't have and leaves the list
   in the order of the file. The port sorts by the name in the display locale, stably, by bytes.
   Code that relied on the file order can pass `SortBy::None`.
+- **`SortBy` has no numbers.** PHP's enum is int-backed and has `cases()`, `from()` and `tryFrom()`.
+  The Rust enum has the three variants in PHP's order; a `match` on the variant is `tryFrom()`.
 - **A default without a list gives an empty list**, where PHP throws a `TypeError`.
 - **No files.** `Path::resolve()`, `Path::exists()`, `Filesystem::load()` and `Filesystem::store()`
   work on the package's JSON files, and the names are compiled into the binary. A locale such as
   `'../data/en'` reads the English file in PHP and gives the default list here.
 - **No `Arr` helpers.** `Arr::sortBy()`, `Arr::sort()` and `Arr::ksort()` sort any array; Rust
-  slices sort themselves.
-- **`toArray()` has no counterpart.** `CountryData` is `Arrayable`; `Country` is a struct with
-  public fields.
+  slices sort themselves. `SortBy::Key` gives the order of `Arr::ksort()`.
+- **No `toArray()`.** `CountryData` is `Arrayable`; `Country` is a struct with public fields.
+- **No collection.** `get()` returns a keyed collection in PHP; the port returns a slice of
+  `Country` values, each with its locale.
 
 The "Differences from PHP" section of the [README](../README.md#differences-from-php) gives the
 reasons, and [`parity.toml`](../parity.toml) names the tests.

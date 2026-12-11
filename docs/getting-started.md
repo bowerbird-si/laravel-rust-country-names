@@ -51,6 +51,8 @@ assert_eq!(locales().len(), 129);
   one of the 129.
 - An empty display locale (`None`, `""` or `"0"`) or one without a list gives the native names, as
   PHP falls back to its default file. The lookup is case-sensitive: `fr` has a list, `FR` doesn't.
+- The data files are sorted by locale already, so `SortBy::Key` and `SortBy::None` give the same
+  order. `SortBy::Value` sorts by the name in the display locale.
 
 ## Use it in a Laravel for Rust application
 
