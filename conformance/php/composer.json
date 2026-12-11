@@ -1,0 +1,13 @@
+{
+    "name": "bowerbird-si/laravel-rust-country-names-conformance",
+    "description": "The PHP oracle for laravel-rust-country-names's conformance fixtures.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "laravel-lang/native-country-names": "1.8.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
