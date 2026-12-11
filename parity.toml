@@ -11,10 +11,11 @@ url = "https://github.com/Laravel-Lang/native-country-names"
 
 [environment]
 # The normative PHP environment, pinned by digest. Fixtures generated elsewhere are not committed.
-image = "dunglas/frankenphp:1.13.1-php8.4-bookworm@sha256:433c1d21d37e256069cd65fbb475cc0d2f75240e49a20584712bbe155b033814"
-php = "8.4"
+image = "dunglas/frankenphp:1.13.1-php8.5-bookworm@sha256:0e36938ef0ec00d872c1cbadecf3fdcea15e445b9d86e0f2fc8ab07ed17686de"
+php = "8.5"
 
 [environment.packages]
+"laravel-lang/locale-list" = "20.2.0"
 "laravel-lang/native-country-names" = "1.8.0"
 
 [regenerate]
@@ -23,19 +24,156 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+# The counting rule is in conformance/README.md. The Go port follows this set with `kit parity sync`.
+count = 501
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-11
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
+# Test paths, in full:
+#   core/tests = crates/laravel-rust-country-names-core/tests/conformance.rs
+#   adapter    = crates/laravel-rust-country-names/tests/laravel_adapter.rs
+
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of laravel-lang/native-country-names"
-status = "planned"
+id = "names.get"
+upstream = "CountryNames::get(BackedEnum|string|null $locale = null, SortBy $sortBy = SortBy::None): Collection<CountryData>"
+status = "covered"
 core = true
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::lists_match_php_in_every_file_and_order",
+    "crates/laravel-rust-country-names/tests/laravel_adapter.rs::helpers_match_the_fixtures",
+    "conformance/fixtures/countries.jsonl#countries:fr:none",
+    "conformance/fixtures/countries.jsonl#countries:_native:none",
+    "conformance/fixtures/countries.jsonl#countries:sr_Latn_ME:none",
+]
+
+[[ability]]
+id = "names.get.sort-key"
+upstream = "CountryNames::get($locale, SortBy::Key): sortKeys(), the keys of the collection by bytes"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::lists_match_php_in_every_file_and_order",
+    "conformance/fixtures/countries.jsonl#countries:fr:key",
+    "conformance/fixtures/countries.jsonl#countries:uz_Cyrl:key",
+]
+
+[[ability]]
+id = "names.get.sort-value"
+upstream = "CountryNames::get($locale, SortBy::Value): sortBy('name')"
+status = "diverged"
+reason = "PHP sorts by a `name` key that the rows don't have, so every item compares equal and the list keeps the order of the file. The port sorts by the localized name, stably, by bytes: the order the option promises, and the one the package's successor applies."
+core = true
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::value_sort_sorts_by_the_localized_name",
+    "conformance/fixtures/countries.jsonl#countries:fr:value",
+    "conformance/fixtures/countries.json#countries:arr-sort-named-by-value",
+]
+
+[[ability]]
+id = "names.sort-by-enum"
+upstream = "Enums\\SortBy: None = 0, Key = 1, Value = 2"
+status = "covered"
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::sort_by_matches_php",
+    "conformance/fixtures/countries.json#countries:sort-by-cases",
+    "conformance/fixtures/countries.json#countries:sort-by-default",
+]
+
+[[ability]]
+id = "names.input"
+upstream = "BackedEnum|string|null $locale: null, '' and '0' give the default, an unknown locale gives the default, a BackedEnum gives its value"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::edge_cases_match_php",
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::a_path_like_locale_gives_the_default_list",
+    "conformance/fixtures/countries.json#countries:get:null:none",
+    "conformance/fixtures/countries.json#countries:get:zero:none",
+    "conformance/fixtures/countries.json#countries:get:upper:key",
+    "conformance/fixtures/countries.json#countries:get:enum-fr:key",
+    "conformance/fixtures/countries.json#countries:get:enum-nowhere:none",
+]
+
+[[ability]]
+id = "names.default"
+upstream = "CountryNames::$default, '_native' by default: the file an empty or unknown locale falls back to"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::a_changed_default_matches_php",
+    "crates/laravel-rust-country-names/tests/laravel_adapter.rs::the_default_locale_comes_from_the_environment",
+    "crates/laravel-rust-country-names/tests/laravel_adapter.rs::the_default_locale_can_be_set_in_code",
+    "conformance/fixtures/countries.json#countries:default-fr:null",
+    "conformance/fixtures/countries.json#countries:default-fr:unknown",
+    "conformance/fixtures/countries.json#countries:default-fr:native",
+]
+
+[[ability]]
+id = "names.default.missing"
+upstream = "CountryNames::$default pointing at a locale without a data file: a TypeError from load()"
+status = "diverged"
+reason = "PHP passes `false` where `load()` expects a path and throws a TypeError. The port returns an empty list: a default is configuration, and nothing can be missing from data compiled into the binary."
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::a_default_without_a_list_gives_an_empty_list",
+    "conformance/fixtures/countries.json#countries:default-missing:null",
+]
+
+[[ability]]
+id = "names.path"
+upstream = "Helpers\\Path::resolve($locale, bool $real = true), Path::exists($locale)"
+status = "diverged"
+reason = "The names are compiled into the binary, so there is no file to resolve or look for. An empty or unknown locale gives the default list, as PHP's fallback to the default file does. A path in the locale, such as `../data/en`, reaches another file in PHP and gives the default list here."
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::a_path_like_locale_gives_the_default_list",
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::the_helpers_differ_from_php",
+    "conformance/fixtures/countries.json#countries:get:path:none",
+    "conformance/fixtures/countries.json#countries:path-resolve-real",
+]
+
+[[ability]]
+id = "names.arr"
+upstream = "Helpers\\Arr::sortBy($array, SortBy $sortBy), Arr::sort($array), Arr::ksort($array)"
+status = "diverged"
+reason = "The helpers wrap `ksort()` and a sort by `name` for any array. Rust slices sort themselves, so the port has no wrapper; `SortBy` gives the same three orders to the countries."
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::the_helpers_differ_from_php",
+    "conformance/fixtures/countries.json#countries:arr-sort",
+    "conformance/fixtures/countries.json#countries:arr-ksort",
+]
+
+[[ability]]
+id = "names.filesystem"
+upstream = "Services\\Filesystem::load($path), Filesystem::store($path, array $content)"
+status = "diverged"
+reason = "They read and write the package's JSON files, which its CLDR collector produces. The port embeds the same data with `scripts/embed-data` and reads and writes no file at runtime."
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::the_helpers_differ_from_php",
+    "conformance/fixtures/countries.json#countries:filesystem-load-missing",
+]
+
+[[ability]]
+id = "names.data"
+upstream = "data/*.json: 130 files, _native and 129 display locales, with the country of 129 locales each"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::lists_match_php_in_every_file_and_order",
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::the_bundle_is_the_pinned_package",
+    "conformance/fixtures/countries.jsonl#countries:en:none",
+    "conformance/fixtures/countries.json#countries:filesystem-load-native",
+]
+
+[[ability]]
+id = "names.data.row"
+upstream = "Data\\CountryData: $code, $native, $localized, __construct(), toArray()"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::country_rows_match_php",
+    "crates/laravel-rust-country-names-core/tests/conformance.rs::one_country_matches_php",
+    "conformance/fixtures/countries.json#countries:data:to-array",
+    "conformance/fixtures/countries.json#countries:lookup:fr:none:de",
+]

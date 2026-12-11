@@ -4,7 +4,7 @@ description = "Rust port of laravel-lang/native-country-names: the country of ev
 documentation = "https://docs.rs/laravel-rust-country-names"
 readme = "README.md"
 keywords = ["laravel", "country-names", "native-country-names", "laravel-lang"]
-categories = ["web-programming"]
+categories = ["web-programming", "internationalization"]
 include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
 version.workspace = true
 edition.workspace = true
@@ -15,6 +15,12 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
+laravel-rust = { version = "0.2", default-features = false }
+laravel-rust-country-names-core = { version = "0.1.0", path = "../laravel-rust-country-names-core" }
+
+[dev-dependencies]
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true

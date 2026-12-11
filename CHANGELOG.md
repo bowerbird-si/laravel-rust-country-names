@@ -8,4 +8,8 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
-- The package scaffold.
+- `laravel-rust-country-names-core`: `get`, the country of every Laravel-Lang locale as a display
+  locale names it, in three sort orders; `country`, the country of one locale; `locales`. The data
+  of `laravel-lang/native-country-names` 1.8.0, compiled into the binary.
+- `laravel-rust-country-names`: `CountryNamesServiceProvider`, `CountryNamesConfig`,
+  the `CountryNames` service and a helper for each call, for Laravel for Rust.
