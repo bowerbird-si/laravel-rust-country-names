@@ -90,6 +90,11 @@ fn as_country(country: Option<Country>) -> Value {
         .unwrap_or(Value::Null)
 }
 
+/// Compare a list with the value of a case of `countries.json`, naming the case when they differ.
+fn assert_case(list: &[Country], id: &str) {
+    assert_eq!(as_value(list), case(id), "{id}");
+}
+
 /// An application with the provider. Its environment holds the default display locale when given.
 fn app_with(
     default_locale: Option<&str>,
@@ -133,13 +138,11 @@ async fn provider_registers_the_service() {
         .scope(async || {
             let names = laravel::resolve::<CountryNames>().await?;
             assert_eq!(names.default_locale(), "_native");
-            assert_eq!(
-                as_value(names.get(None, SortBy::None)),
-                case("countries:get:null:none")
-            );
+            assert_case(names.get(None, SortBy::None), "countries:get:null:none");
             assert_eq!(
                 as_country(names.country("de", None)),
-                case("countries:lookup:default:none:de")
+                case("countries:lookup:default:none:de"),
+                "countries:lookup:default:none:de"
             );
 
             let names = laravel_rust_country_names::country_names().await?;
@@ -188,9 +191,14 @@ async fn helpers_match_the_fixtures() {
             }
             assert_eq!(
                 laravel_rust_country_names::country("de", None).await?,
-                country("de", None)
+                country("de", None),
+                "countries:lookup:default:none:de"
             );
-            assert_eq!(laravel_rust_country_names::country("zz", None).await?, None);
+            assert_eq!(
+                laravel_rust_country_names::country("zz", None).await?,
+                None,
+                "countries:lookup:fr:none:unknown"
+            );
             Ok::<(), laravel::Error>(())
         })
         .await
@@ -205,31 +213,30 @@ async fn the_default_locale_comes_from_the_environment() {
         .scope(async || {
             let names = laravel::resolve::<CountryNames>().await?;
             assert_eq!(names.default_locale(), "fr");
-            assert_eq!(
-                as_value(names.get(None, SortBy::None)),
-                case("countries:default-fr:null")
+            assert_case(names.get(None, SortBy::None), "countries:default-fr:null");
+            assert_case(
+                names.get(Some("qwerty"), SortBy::None),
+                "countries:default-fr:unknown",
             );
-            assert_eq!(
-                as_value(names.get(Some("qwerty"), SortBy::None)),
-                case("countries:default-fr:unknown")
+            assert_case(names.get(Some(""), SortBy::None), "countries:default-fr:empty");
+            assert_case(
+                names.get(Some("_native"), SortBy::None),
+                "countries:default-fr:native",
             );
-            assert_eq!(
-                as_value(names.get(Some(""), SortBy::None)),
-                case("countries:default-fr:empty")
-            );
-            assert_eq!(
-                as_value(names.get(Some("_native"), SortBy::None)),
-                case("countries:default-fr:native")
-            );
-            assert_eq!(
-                as_value(names.get(None, SortBy::Key)),
-                case("countries:default-fr:null-key")
-            );
+            assert_case(names.get(None, SortBy::Key), "countries:default-fr:null-key");
 
             let list = laravel_rust_country_names::get(None, SortBy::None).await?;
-            assert_eq!(as_value(list), case("countries:default-fr:null"));
+            assert_eq!(
+                as_value(list),
+                case("countries:default-fr:null"),
+                "countries:default-fr:null"
+            );
             let germany = laravel_rust_country_names::country("de", None).await?;
-            assert_eq!(as_country(germany), case("countries:lookup:fr:none:de"));
+            assert_eq!(
+                as_country(germany),
+                case("countries:lookup:fr:none:de"),
+                "countries:lookup:fr:none:de"
+            );
             Ok::<(), laravel::Error>(())
         })
         .await

@@ -125,6 +125,16 @@ fn display_of(id: &str) -> &str {
     }
 }
 
+/// Compare a list with the value of a case of `countries.json`, naming the case when they differ.
+fn assert_case(list: &[Country], id: &str) {
+    assert_eq!(as_value(list), case(id), "{id}");
+}
+
+/// Compare one country with the value of a case of `countries.json`, naming the case when they differ.
+fn assert_country(country: Option<Country>, id: &str) {
+    assert_eq!(as_country(country), case(id), "{id}");
+}
+
 #[test]
 fn lists_match_php_in_every_file_and_order() {
     // `countries:<display locale>:<none | key>`: 130 files, each in the order of the file and
@@ -265,26 +275,17 @@ fn a_path_like_locale_gives_the_default_list() {
 #[test]
 fn a_changed_default_matches_php() {
     // `countries:default-fr:*`: `CountryNames::$default` set to `fr` before the call.
-    assert_eq!(
-        as_value(get_or("fr", None, SortBy::None)),
-        case("countries:default-fr:null")
+    assert_case(get_or("fr", None, SortBy::None), "countries:default-fr:null");
+    assert_case(
+        get_or("fr", Some("qwerty"), SortBy::None),
+        "countries:default-fr:unknown",
     );
-    assert_eq!(
-        as_value(get_or("fr", Some("qwerty"), SortBy::None)),
-        case("countries:default-fr:unknown")
+    assert_case(get_or("fr", Some(""), SortBy::None), "countries:default-fr:empty");
+    assert_case(
+        get_or("fr", Some("_native"), SortBy::None),
+        "countries:default-fr:native",
     );
-    assert_eq!(
-        as_value(get_or("fr", Some(""), SortBy::None)),
-        case("countries:default-fr:empty")
-    );
-    assert_eq!(
-        as_value(get_or("fr", Some("_native"), SortBy::None)),
-        case("countries:default-fr:native")
-    );
-    assert_eq!(
-        as_value(get_or("fr", None, SortBy::Key)),
-        case("countries:default-fr:null-key")
-    );
+    assert_case(get_or("fr", None, SortBy::Key), "countries:default-fr:null-key");
     assert_eq!(DEFAULT, "_native");
     assert_eq!(
         get_or("fr", Some("de"), SortBy::None),
@@ -339,14 +340,8 @@ fn one_country_matches_php() {
         "countries:lookup:fr:none:unknown"
     );
     assert_eq!(country("DE", Some("fr")), None, "countries:lookup:fr:none:upper");
-    assert_eq!(
-        as_country(country("de", None)),
-        case("countries:lookup:default:none:de")
-    );
-    assert_eq!(
-        as_country(country("en", None)),
-        case("countries:lookup:default:none:en")
-    );
+    assert_country(country("de", None), "countries:lookup:default:none:de");
+    assert_country(country("en", None), "countries:lookup:default:none:en");
     assert_eq!(
         country_or("fr", "de", Some("qwerty")).map(|country| country.localized),
         Some("Allemagne")
@@ -362,18 +357,24 @@ fn country_rows_match_php() {
         native: "France",
         localized: "Frankreich",
     };
-    assert_eq!(
-        json!([built.code, built.native, built.localized]),
-        json!(["FR", "France", "Frankreich"])
-    );
-    assert_eq!(case("countries:data:to-array"), case("countries:data:properties"));
+    // A `CountryData` built by hand holds its three values, as PHP's `toArray()` and properties do.
+    let values = json!([built.code, built.native, built.localized]);
+    let expected = json!(["FR", "France", "Frankreich"]);
+    assert_eq!(values, expected, "countries:data:to-array");
     assert_eq!(
         case("countries:data:to-array"),
-        json!({"code": "FR", "native": "France", "localized": "Frankreich"})
+        case("countries:data:properties"),
+        "countries:data:properties"
+    );
+    assert_eq!(
+        case("countries:data:to-array"),
+        json!({"code": "FR", "native": "France", "localized": "Frankreich"}),
+        "countries:data:to-array"
     );
     assert_eq!(
         case("countries:data:json"),
-        json!("{\"code\":\"FR\",\"native\":\"France\",\"localized\":\"Frankreich\"}")
+        json!("{\"code\":\"FR\",\"native\":\"France\",\"localized\":\"Frankreich\"}"),
+        "countries:data:json"
     );
 
     let germany = country("de", Some("fr"));
@@ -392,23 +393,45 @@ fn country_rows_match_php() {
         case("countries:data:first"),
         "countries:data:first"
     );
-    assert_eq!(case("countries:get:json-object"), json!(true));
+    assert_eq!(
+        case("countries:get:json-object"),
+        json!(true),
+        "countries:get:json-object"
+    );
     assert_eq!(
         case("countries:get:item-interfaces"),
-        json!({"Illuminate\\Contracts\\Support\\Arrayable": "Illuminate\\Contracts\\Support\\Arrayable"})
+        json!({"Illuminate\\Contracts\\Support\\Arrayable": "Illuminate\\Contracts\\Support\\Arrayable"}),
+        "countries:get:item-interfaces"
     );
 }
 
 #[test]
 fn sort_by_matches_php() {
+    // `countries:sort-by-cases` and `countries:sort-by-default`.
+    let cases = case("countries:sort-by-cases");
+    let of_php: Vec<String> = cases
+        .as_array()
+        .unwrap_or_else(|| panic!("countries:sort-by-cases holds a list"))
+        .iter()
+        .map(|row| row[0].as_str().unwrap_or_default().to_owned())
+        .collect();
+    let ours: Vec<String> = [SortBy::None, SortBy::Key, SortBy::Value]
+        .iter()
+        .map(|sort| format!("{sort:?}"))
+        .collect();
+    assert_eq!(ours, of_php, "countries:sort-by-cases");
     assert_eq!(
-        case("countries:sort-by-cases"),
-        json!([["None", 0], ["Key", 1], ["Value", 2]])
+        case("countries:sort-by-default"),
+        json!(0),
+        "countries:sort-by-default"
     );
-    assert_eq!(case("countries:sort-by-default"), json!(0));
-    assert_eq!(SortBy::default(), SortBy::None);
-    let names = [SortBy::None, SortBy::Key, SortBy::Value].map(|sort| format!("{sort:?}"));
-    assert_eq!(names, ["None", "Key", "Value"]);
+    assert_eq!(SortBy::default(), SortBy::None, "countries:sort-by-default");
+    // The numbers have no counterpart (`names.sort-by-enum.backing`): the fixture keeps them.
+    assert_eq!(
+        cases,
+        json!([["None", 0], ["Key", 1], ["Value", 2]]),
+        "countries:sort-by-cases"
+    );
 }
 
 #[test]

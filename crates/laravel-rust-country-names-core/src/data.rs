@@ -136,3 +136,47 @@ fn parse<'t, T: Deserialize<'t>>(text: &'t str) -> T {
         Err(error) => corrupt(error),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::OnceLock;
+
+    use super::File;
+    use crate::{Country, SortBy};
+
+    /// Every data file is sorted by locale already, so no list of the bundle shows that `Key`
+    /// sorts. This file isn't sorted: it does.
+    #[test]
+    fn key_sort_sorts_a_file_that_is_not_sorted() {
+        let row = |locale, native, localized| Country {
+            locale,
+            code: "XX",
+            native,
+            localized,
+        };
+        let file = File {
+            locale: "test",
+            countries: [
+                row("zu", "Iningizimu Afrika", "Iningizimu Afrika"),
+                row("af", "Suid-Afrika", "Suid-Afrika"),
+                row("mni_Mtei", "India", "India"),
+                row("de_CH", "Schweiz", "Schweiz"),
+                row("am", "ኢትዮጵያ", "ኢትዮጵያ"),
+            ]
+            .into_iter()
+            .collect(),
+            by_key: OnceLock::new(),
+            by_name: OnceLock::new(),
+        };
+        let locales = |sort| {
+            file.sorted(sort)
+                .iter()
+                .map(|country| country.locale)
+                .collect::<Vec<_>>()
+        };
+
+        assert_eq!(locales(SortBy::None), ["zu", "af", "mni_Mtei", "de_CH", "am"]);
+        assert_eq!(locales(SortBy::Key), ["af", "am", "de_CH", "mni_Mtei", "zu"]);
+        assert_eq!(locales(SortBy::Value), ["mni_Mtei", "zu", "de_CH", "af", "am"]);
+    }
+}

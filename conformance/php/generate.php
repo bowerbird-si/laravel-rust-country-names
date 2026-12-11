@@ -299,7 +299,8 @@ writeJson('countries.json', ['cases' => rows($cases)]);
 // 4. The manifest, and nothing left over.
 // ---------------------------------------------------------------------------
 $versions = [];
-foreach (['laravel-lang/native-country-names', 'laravel-lang/locale-list', 'illuminate/collections', 'dragon-code/support'] as $name) {
+// `illuminate/support` is here too: its `env()` decides whether `Filesystem::store()` can run.
+foreach (['laravel-lang/native-country-names', 'laravel-lang/locale-list', 'illuminate/collections', 'illuminate/support', 'dragon-code/support'] as $name) {
     $versions[$name] = InstalledVersions::getPrettyVersion($name);
 }
 
