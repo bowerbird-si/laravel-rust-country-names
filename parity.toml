@@ -19,7 +19,8 @@ php = "8.5"
 "laravel-lang/native-country-names" = "1.8.0"
 
 [regenerate]
-setup = "install-php-extensions @composer >/dev/null"
+# `dragon-code/support` needs bcmath, which the image doesn't ship.
+setup = "install-php-extensions @composer bcmath >/dev/null"
 command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
