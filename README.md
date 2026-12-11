@@ -12,7 +12,7 @@ It gives each of the 129 locales of the Laravel-Lang project its country: the co
 
 ```toml
 [dependencies]
-laravel-rust-country-names = "0.1"
+laravel-rust-country-names = "0.2"
 ```
 
 ```rust
@@ -133,7 +133,7 @@ Two things are shaped by Rust without being a row of their own:
 
 ```toml
 [dependencies]
-laravel-rust-country-names = "0.1"
+laravel-rust-country-names = "0.2"
 ```
 
 Code that doesn't use Laravel for Rust can depend on `laravel-rust-country-names-core` the same way:
@@ -166,7 +166,7 @@ has the lists an application builds.
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-country-names` | `laravel-rust` 0.2 | 0.2.0 | 0.2.0 | 1.99 |
+| `laravel-rust-country-names` | `laravel-rust` 0.3 | 0.3.0 | 0.3.0 | 1.99 |
 | `laravel-rust-country-names-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 
@@ -177,6 +177,7 @@ has the lists an application builds.
 <!-- kit:related -->
 ## Related packages
 
+- [`laravel-go-country-names`](https://github.com/bowerbird-si/laravel-go-country-names): the Go version of this package.
 - [`laravel-rust-locales`](https://github.com/bowerbird-si/laravel-rust-locales): the Locale enum and the names of the Laravel-Lang locales.
 <!-- /kit:related -->
 

@@ -6,6 +6,34 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+Requires `laravel-rust` 0.3 (was 0.2).
+
+### Changed
+
+- **Breaking:** requires `laravel-rust` 0.3 (was 0.2).
+
+### Migration from 0.1
+
+Update the framework and package dependencies together.
+
+```toml
+# Before
+[dependencies]
+laravel-rust = "0.2"
+laravel-rust-country-names = "0.1"
+```
+
+```toml
+# After
+[dependencies]
+laravel-rust = "0.3"
+laravel-rust-country-names = "0.2"
+```
+
+If you only depend on the standalone core crate, change its version from `0.1` to `0.2`.
+
 ## [0.1.0] - 2026-12-11
 
 ### Added
