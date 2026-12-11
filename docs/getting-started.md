@@ -4,11 +4,11 @@ This page shows how to add laravel-rust-country-names to a project, call it with
 
 ## Install
 
-Before the first release, install the crate from the repository:
+Install the crate from crates.io:
 
 ```toml
 [dependencies]
-laravel-rust-country-names = { git = "https://github.com/bowerbird-si/laravel-rust-country-names" }
+laravel-rust-country-names = "0.1"
 ```
 
 Code that doesn't use Laravel for Rust takes the core crate instead. It has no dependency on a
@@ -16,7 +16,7 @@ framework:
 
 ```toml
 [dependencies]
-laravel-rust-country-names-core = { git = "https://github.com/bowerbird-si/laravel-rust-country-names" }
+laravel-rust-country-names-core = "0.1"
 ```
 
 Both need Rust 1.99 or newer.

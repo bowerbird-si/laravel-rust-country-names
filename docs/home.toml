@@ -1,6 +1,6 @@
 tagline = "Rust port of laravel-lang/native-country-names: the country of every locale, in its own language and yours"
 lead = "For each of the 129 locales of the Laravel-Lang project, the country it belongs to: the country's code, its name in the locale's own language and its name in every other locale. The names are compiled into the binary and tested against fixtures that the PHP package generates. It runs on Laravel for Rust and on plain Rust."
-install = "laravel-rust-country-names = { git = \"https://github.com/bowerbird-si/laravel-rust-country-names\" }"
+install = "laravel-rust-country-names = \"0.1\""
 
 [[feature]]
 title = "A country for every locale"

@@ -1,7 +1,7 @@
 # laravel-rust-country-names
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-country-names/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-country-names/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](https://github.com/bowerbird-si/laravel-rust-country-names/blob/main/docs/index.md) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20501%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-country-names/blob/main/crates/laravel-rust-country-names/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-country-names/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-country-names/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-country-names?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-country-names) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-country-names?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-country-names) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20501%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-country-names/blob/main/crates/laravel-rust-country-names/src/lib.rs)
 <!-- /kit:badges -->
 
 Rust port of [`laravel-lang/native-country-names`](https://github.com/Laravel-Lang/native-country-names): the country of every Laravel-Lang locale, named in its own language and in every other locale, for Laravel for Rust and for programs without a framework.
@@ -12,7 +12,7 @@ It gives each of the 129 locales of the Laravel-Lang project its country: the co
 
 ```toml
 [dependencies]
-laravel-rust-country-names = { git = "https://github.com/bowerbird-si/laravel-rust-country-names" }
+laravel-rust-country-names = "0.1"
 ```
 
 ```rust
@@ -133,7 +133,7 @@ Two things are shaped by Rust without being a row of their own:
 
 ```toml
 [dependencies]
-laravel-rust-country-names = { git = "https://github.com/bowerbird-si/laravel-rust-country-names" }
+laravel-rust-country-names = "0.1"
 ```
 
 Code that doesn't use Laravel for Rust can depend on `laravel-rust-country-names-core` the same way:
