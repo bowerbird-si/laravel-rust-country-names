@@ -4,13 +4,13 @@ This page shows how to add laravel-rust-country-names to a project, call it with
 
 ## Install
 
-The Laravel adapter requires Laravel for Rust 0.3.
+The Laravel adapter requires Laravel for Rust 0.4.
 
 Install the crate from crates.io:
 
 ```toml
 [dependencies]
-laravel-rust-country-names = "0.2"
+laravel-rust-country-names = "0.3"
 ```
 
 Code that doesn't use Laravel for Rust takes the core crate instead. It has no dependency on a
@@ -18,7 +18,7 @@ framework:
 
 ```toml
 [dependencies]
-laravel-rust-country-names-core = "0.2"
+laravel-rust-country-names-core = "0.3"
 ```
 
 Both need Rust 1.99 or newer.
