@@ -16,8 +16,8 @@ homepage.workspace = true
 authors.workspace = true
 
 [dependencies]
-laravel-rust = { version = "0.4", default-features = false }
-laravel-rust-country-names-core = { version = "0.3.0", path = "../laravel-rust-country-names-core" }
+laravel-rust = { version = "0.5", default-features = false }
+laravel-rust-country-names-core = { version = "0.4.0", path = "../laravel-rust-country-names-core" }
 
 [dev-dependencies]
 serde_json = "1"
